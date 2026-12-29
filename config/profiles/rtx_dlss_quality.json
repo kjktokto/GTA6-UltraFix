@@ -1,0 +1,31 @@
+{
+  "id": "rtx_dlss_quality",
+  "name": "RTX DLSS Quality",
+  "description": "NVIDIA RTX: DLSS Super Resolution/Ray Reconstruction/Frame Generation checklist, driver and Linux/Proton guidance. Writes a settings file only; no DLL patching.",
+  "category": "nvidia-rtx",
+  "actions": [
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss-recommendations.txt",
+      "mode": "replace",
+      "content": "FixedGPUDLSS profile: ${PROFILE_ID}\nGame: ${GAME_NAME} (${APP_ID})\nInstall folder: ${GAME_DIR}\nGPU: ${GPU_NAME} - ${GPU_VENDOR} / ${GPU_ARCH} (${GPU_VRAM_MB} MB VRAM)\n\nWhat this profile does\n- Writes this recommendations file only; it does not modify game DLLs or inject features. Native DLSS must already be implemented by the game.\n- Gives a concise setup path for ${GPU_NAME} (${GPU_ARCH}).\n\nRecommended starting point\n- DLSS Super Resolution: Quality at 1440p/4K; Balanced or Performance only when GPU-bound. Use DLAA (DLSS at native resolution) when you have spare frame time.\n- DLSS Ray Reconstruction: On in ray-traced titles that offer it (requires game support, a current driver and DLL).\n- DLSS Frame Generation: RTX 40/50 only. Enable when the game supports it and the base rate is roughly 45-60+ FPS. Avoid it in competitive multiplayer where extra latency matters. RTX 20/30 cannot use DLSS Frame Generation.\n- Sharpness: 0.25-0.40 in-game if the title exposes a slider. Do not stack in-game sharpening, NVIDIA App sharpening and vkBasalt DLS/CAS.\n- Driver: keep a recent NVIDIA Game Ready or Studio driver installed. Update nvngx_dlss.dll only from official game updates or NVIDIA's official DLSS package; avoid unknown DLLs in anti-cheat titles.\n- Hybrid laptops: make sure the game runs on the NVIDIA GPU, not the integrated GPU.\n\nLinux / Steam Proton\n- Use a current Proton (Experimental or current Proton GE for brand-new titles). If DLSS options are greyed out, try:\n  PROTON_ENABLE_NVAPI=1 %command%\n- Keep NVIDIA driver and Proton updated. For newer DLSS 4-class features the game must support them and Proton/Proton-GE must ship a compatible DXVK/vkd3d-proton stack.\n- Use DX12 mode where the title supports it; some games only expose DLSS FG in DX12.\n- On RTX 20/30, if a game offers FSR Frame Generation, that can provide frame generation even though DLSS FG is unavailable.\n\nArchitecture notes for ${GPU_ARCH}\n- Blackwell (RTX 50): DLSS SR/RR/FG supported in supporting titles; DLSS 4 features need game support and a current driver.\n- Ada (RTX 40): DLSS SR/RR/FG supported in supporting titles; good fit for Frame Generation at 1440p/4K.\n- Ampere/Turing RTX: DLSS SR/RR supported; Frame Generation requires RTX 40/50.\n\nAvoid\n- Do not apply vkBasalt sharpening (blur_fix/clarity_color_fix) on top of DLSS sharpening unless you lower both; double sharpening causes halos.\n- A newer nvngx_dlss.dll cannot add DLSS to a game that never calls it, and cannot enable Frame Generation on RTX 20/30.\n- If a specific title crashes with frame generation, disable FG first and verify with a clean launch. Check anti-cheat rules before adding overlays.\n- Undo/remove this profile with: fixedgpudlss revert --game ${APP_ID}\n",
+      "description": "Write a human-readable summary and launch/tuning instructions for this profile."
+    },
+    {
+      "type": "note",
+      "content": "Linux/Proton: if DLSS is greyed out in-game, try launch options: PROTON_ENABLE_NVAPI=1 %command%. Keep Proton and the NVIDIA driver current; DLSS Frame Generation needs RTX 40/50.",
+      "description": "",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "note",
+      "content": "Windows: verify the game runs on the NVIDIA GPU in hybrid laptops, enable DLSS Quality in-game, and update the NVIDIA driver. Avoid unknown replacement DLLs in anti-cheat games.",
+      "description": "",
+      "platforms": [
+        "windows"
+      ]
+    }
+  ]
+}

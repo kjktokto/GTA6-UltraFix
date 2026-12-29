@@ -1,0 +1,58 @@
+{
+  "id": "blur_fix",
+  "name": "Blur / Soft Image Fix",
+  "description": "Reduces softness from TAA and upscaling with 16x anisotropic filtering, a slight negative LOD bias and a vkBasalt DLS+CAS sharpening chain.",
+  "category": "image-quality",
+  "actions": [
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss-recommendations.txt",
+      "mode": "replace",
+      "content": "FixedGPUDLSS profile: ${PROFILE_ID}\nGame: ${GAME_NAME} (${APP_ID})\nInstall folder: ${GAME_DIR}\nGPU: ${GPU_NAME} - ${GPU_VENDOR} / ${GPU_ARCH} (${GPU_VRAM_MB} MB VRAM)\n\nWhat this profile does\n- Adds a managed block to ${EXE_DIR}/dxvk.conf: 16x anisotropic filtering, a -0.35 mip LOD bias for sharper textures and frame latency 1. Existing lines outside the marker block are preserved.\n- On Linux/Proton it writes fixedgpudlss-vkbasalt.conf with DLS + CAS (dlsSharpness=${DLS_SHARPNESS}, dlsDenoise=${DLS_DENOISE}, casSharpness=${CAS_SHARPNESS}) and fixedgpudlss.env.\n\nHow to use it\n- Linux/Proton (Steam) launch options:\n  DXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED} ENABLE_VKBASALT=1 VKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED} %command%\n- In-game: set the game's own sharpening to 0 while testing this profile so you do not double-sharpen. Disable motion blur and film grain for a clean comparison screenshot.\n- Press Home while playing to toggle vkBasalt and compare on/off (the toggle is X11-only and may not work on Wayland; edit the config instead).\n- Native Windows/DirectX: these DXVK/vkBasalt files only apply when those layers are used. Use 30-50% in-game or GPU-driver sharpening, anisotropic filtering 16x and a low-latency mode instead.\n\nTuning\n- Halos or extra noise: lower casSharpness to 0.25-0.30 and dlsSharpness to 0.30, or simplify to effects = cas.\n- Still soft: raise casSharpness toward 0.50. For very blurry TAA, lower the game's render scale last, after sharpening.\n- Shimmer on fine textures: change samplerLodBias from -0.35 to -0.20 on both d3d11 and d3d9, or remove those two lines from the managed block.\n- For blur and washed-out color together, use clarity_color_fix instead of stacking two vkBasalt-based profiles. Apply only one visual profile per game.\n- Undo with: fixedgpudlss revert --game ${APP_ID}\n",
+      "description": "Write a human-readable summary and launch/tuning instructions for this profile."
+    },
+    {
+      "type": "write_file",
+      "target": "${EXE_DIR}/dxvk.conf",
+      "mode": "managed_block",
+      "content": "# FixedGPUDLSS blur_fix: texture detail recovery\nd3d11.samplerAnisotropy = 16\nd3d9.samplerAnisotropy = 16\nd3d11.samplerLodBias = -0.35\nd3d9.samplerLodBias = -0.35\ndxgi.maxFrameLatency = 1\n",
+      "description": "Managed block in dxvk.conf: 16x anisotropic filtering, -0.35 LOD bias and low frame latency."
+    },
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss-vkbasalt.conf",
+      "mode": "replace",
+      "content": "# FixedGPUDLSS blur_fix: denoised luma sharpening + CAS\neffects = dls:cas\ndlsSharpness = ${DLS_SHARPNESS}\ndlsDenoise = ${DLS_DENOISE}\ncasSharpness = ${CAS_SHARPNESS}\nenableOnLaunch = True\ntoggleKey = Home\n",
+      "description": "vkBasalt DLS+CAS sharpening config tuned for soft TAA/upscaled images.",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss.env",
+      "mode": "replace",
+      "content": "ENABLE_VKBASALT=1\nVKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED}\nDXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED}\n",
+      "description": "Environment file for launchers and Steam launch options.",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "note",
+      "content": "Steam (Linux/Proton) launch options: DXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED} ENABLE_VKBASALT=1 VKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED} %command%. Fine details: if the image looks grainy or haloed, lower casSharpness/dlsSharpness in fixedgpudlss-vkbasalt.conf or press Home to toggle.",
+      "description": "",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "note",
+      "content": "Windows note: vkBasalt and DXVK configs only take effect when a game runs through those layers. Native DirectX games ignore fixedgpudlss-vkbasalt.conf / fixedgpudlss.env; use in-game or GPU control-panel sharpening and read fixedgpudlss-recommendations.txt.",
+      "description": "",
+      "platforms": [
+        "windows"
+      ]
+    }
+  ]
+}

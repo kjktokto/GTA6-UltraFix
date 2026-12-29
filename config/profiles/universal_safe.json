@@ -1,0 +1,58 @@
+{
+  "id": "universal_safe",
+  "name": "Universal Safe",
+  "description": "Conservative baseline for any GPU: gentle CAS sharpening, mild anisotropic filtering and low-latency DXVK settings. Start here when hardware is unknown or an image is slightly soft.",
+  "category": "universal",
+  "actions": [
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss-recommendations.txt",
+      "mode": "replace",
+      "content": "FixedGPUDLSS profile: ${PROFILE_ID}\nGame: ${GAME_NAME} (${APP_ID})\nInstall folder: ${GAME_DIR}\nGPU: ${GPU_NAME} - ${GPU_VENDOR} / ${GPU_ARCH} (${GPU_VRAM_MB} MB VRAM)\n\nWhat this profile does\n- Adds a managed block to ${EXE_DIR}/dxvk.conf: 8x anisotropic filtering and frame latency 1. Existing dxvk.conf lines outside the marker block are preserved.\n- On Linux/Proton it also writes ${GAME_DIR}/fixedgpudlss-vkbasalt.conf (gentle CAS sharpening) and fixedgpudlss.env.\n\nHow to use it\n- Linux/Proton (Steam): paste these launch options for the game:\n  DXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED} ENABLE_VKBASALT=1 VKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED} %command%\n- Lutris or other launchers: set the same three environment variables, or source fixedgpudlss.env before launching.\n- Native Windows/DirectX: dxvk.conf is only read if you run the game through DXVK. Otherwise use in-game sharpening 20-35%, GPU control-panel anisotropic filtering, and Low Latency mode.\n\nTuning\n- CAS sharpness starts at ${CAS_SHARPNESS}. Lower it toward 0.20 if you see halos or extra noise; raise it toward 0.50 if the image is still soft.\n- Use one visual profile per game at a time. For blur plus color together, use clarity_color_fix.\n- Undo with: fixedgpudlss revert --game ${APP_ID}\n",
+      "description": "Write a human-readable summary and launch/tuning instructions for this profile."
+    },
+    {
+      "type": "write_file",
+      "target": "${EXE_DIR}/dxvk.conf",
+      "mode": "managed_block",
+      "content": "# FixedGPUDLSS universal baseline\nd3d11.samplerAnisotropy = 8\nd3d9.samplerAnisotropy = 8\ndxgi.maxFrameLatency = 1\nd3d9.maxFrameLatency = 1\n",
+      "description": "Managed block in dxvk.conf: 8x anisotropic filtering and frame latency 1."
+    },
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss-vkbasalt.conf",
+      "mode": "replace",
+      "content": "# FixedGPUDLSS universal_safe: gentle CAS sharpening\neffects = cas\ncasSharpness = ${CAS_SHARPNESS}\nenableOnLaunch = True\ntoggleKey = Home\n",
+      "description": "Dedicated vkBasalt CAS config; does not touch an existing vkBasalt.conf.",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss.env",
+      "mode": "replace",
+      "content": "ENABLE_VKBASALT=1\nVKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED}\nDXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED}\n",
+      "description": "Environment file for launchers and Steam launch options.",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "note",
+      "content": "Steam (Linux/Proton) launch options: DXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED} ENABLE_VKBASALT=1 VKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED} %command%. Harmless on native DirectX games; the DXVK/vkBasalt settings only apply when those layers are active.",
+      "description": "",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "note",
+      "content": "Native Windows note: dxvk.conf only matters with DXVK. Use in-game/GPU sharpening and anisotropic filtering, or read fixedgpudlss-recommendations.txt.",
+      "description": "",
+      "platforms": [
+        "windows"
+      ]
+    }
+  ]
+}

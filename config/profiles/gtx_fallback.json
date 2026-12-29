@@ -1,0 +1,58 @@
+{
+  "id": "gtx_fallback",
+  "name": "GTX / Non-RTX Fallback",
+  "description": "For non-RTX NVIDIA cards including GTX 1080 Ti/Pascal and GTX 16-series: FSR/XeSS guidance plus DXVK filtering and vkBasalt DLS+CAS sharpening.",
+  "category": "nvidia-legacy",
+  "actions": [
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss-recommendations.txt",
+      "mode": "replace",
+      "content": "FixedGPUDLSS profile: ${PROFILE_ID}\nGame: ${GAME_NAME} (${APP_ID})\nInstall folder: ${GAME_DIR}\nGPU: ${GPU_NAME} - ${GPU_VENDOR} / ${GPU_ARCH} (${GPU_VRAM_MB} MB VRAM)\n\nRecommended upscaling path for ${GPU_NAME} (${GPU_ARCH})\n- Native DLSS is unavailable on this GPU: Pascal/Maxwell/Kepler lack Tensor cores, and GTX 16-series Turing lacks RT/Tensor cores. FixedGPUDLSS does not patch games to add DLSS.\n- If the game offers FSR 2/3: choose Quality at 1440p and Balanced at 4K. Prefer FSR 2/3 Quality over FSR 1 or Performance modes unless you need the frames.\n- If the game offers Intel XeSS: choose it if the DP4a path performs well on your card; compare Balanced XeSS against Quality FSR in the game's benchmark.\n- If the game offers neither: keep native resolution, lower expensive shadows/effects, and add only the light DLS+CAS sharpening from this profile. Avoid dropping resolution scale below 75% without a real upscaler.\n- GTX 1080 Ti: 11 GB VRAM and strong raster performance still suit 1440p high refresh and 4K with FSR Quality. Treat ray tracing as optional/light; skip heavy RT.\n- GTX 16-series: same FSR/XeSS + CAS approach; keep textures within 4-6 GB where applicable.\n- FSR/XeSS Frame Generation (if a game offers it) works best from a 45-60+ FPS base and is not a fix for low base frame rates. It does not work on every game or driver.\n- Competitive/anti-cheat games: check the game's rules before using overlays, mods or vkBasalt. This profile writes config files only; it does not modify game code.\n\nWhat this profile does\n- Adds managed lines to ${EXE_DIR}/dxvk.conf: 16x anisotropic filtering, -0.35 mip LOD bias (sharper textures) and frame latency 1.\n- On Linux/Proton it writes fixedgpudlss-vkbasalt.conf with DLS+CAS (dlsSharpness=0.50, casSharpness=0.45) and fixedgpudlss.env.\n\nHow to use it\n- Linux/Proton (Steam) launch options:\n  DXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED} ENABLE_VKBASALT=1 VKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED} %command%\n- Set in-game sharpening to 0 while evaluating the vkBasalt chain; press Home (X11) to toggle it.\n- Native Windows/DirectX: use in-game FSR/XeSS where offered, GPU-driver sharpening at 30-50%, anisotropic filtering 16x and low latency; DXVK/vkBasalt files only apply through those layers.\n\nTuning\n- Halo/noise: lower casSharpness to 0.30-0.35 and dlsSharpness to 0.35; or use effects = cas only.\n- Still soft: raise casSharpness to 0.55, and check whether the game's TAA sharpening is disabled.\n- Shimmer: reduce samplerLodBias to -0.20 or remove those two lines.\n- Use clarity_color_fix instead if washed-out SDR color is also a problem.\n- Undo with: fixedgpudlss revert --game ${APP_ID}\n",
+      "description": "Write a human-readable summary and launch/tuning instructions for this profile."
+    },
+    {
+      "type": "write_file",
+      "target": "${EXE_DIR}/dxvk.conf",
+      "mode": "managed_block",
+      "content": "# FixedGPUDLSS gtx_fallback: sharpen non-DLSS rendering\nd3d11.samplerAnisotropy = 16\nd3d9.samplerAnisotropy = 16\nd3d11.samplerLodBias = -0.35\nd3d9.samplerLodBias = -0.35\ndxgi.maxFrameLatency = 1\n",
+      "description": "Managed block in dxvk.conf: 16x anisotropic filtering, -0.35 LOD bias and low latency."
+    },
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss-vkbasalt.conf",
+      "mode": "replace",
+      "content": "# FixedGPUDLSS gtx_fallback: DLS + CAS sharpening without DLSS\neffects = dls:cas\ndlsSharpness = 0.50\ndlsDenoise = 0.20\ncasSharpness = 0.45\nenableOnLaunch = True\ntoggleKey = Home\n",
+      "description": "vkBasalt DLS+CAS chain for non-RTX NVIDIA GPUs.",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss.env",
+      "mode": "replace",
+      "content": "ENABLE_VKBASALT=1\nVKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED}\nDXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED}\n",
+      "description": "Environment file for launchers and Steam launch options.",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "note",
+      "content": "Steam (Linux/Proton) launch options: DXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED} ENABLE_VKBASALT=1 VKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED} %command%. No native DLSS on this card: use in-game FSR/XeSS Quality plus these sharpening settings. That lives in fixedgpudlss-recommendations.txt.",
+      "description": "",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "note",
+      "content": "Windows note: vkBasalt and DXVK configs only take effect when a game runs through those layers. Native DirectX games ignore fixedgpudlss-vkbasalt.conf / fixedgpudlss.env; use in-game or GPU control-panel sharpening and read fixedgpudlss-recommendations.txt.",
+      "description": "",
+      "platforms": [
+        "windows"
+      ]
+    }
+  ]
+}

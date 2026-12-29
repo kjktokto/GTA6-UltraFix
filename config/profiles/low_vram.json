@@ -1,0 +1,38 @@
+{
+  "id": "low_vram",
+  "name": "Low VRAM Guard",
+  "description": "For 4-6 GB GPUs: caps DXVK's reported memory budget based on detected VRAM, keeps anisotropic filtering light and gives texture/memory fixes.",
+  "category": "memory",
+  "actions": [
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss-recommendations.txt",
+      "mode": "replace",
+      "content": "FixedGPUDLSS profile: ${PROFILE_ID}\nGame: ${GAME_NAME} (${APP_ID})\nInstall folder: ${GAME_DIR}\nGPU: ${GPU_NAME} - ${GPU_VENDOR} / ${GPU_ARCH} (${GPU_VRAM_MB} MB VRAM)\n\nWhat this profile does\n- Adds managed lines to ${EXE_DIR}/dxvk.conf: dxgi.maxDeviceMemory = ${VRAM_BUDGET_MB} MB, d3d9.maxAvailableMemory = ${VRAM_BUDGET_MB} MB, light 4x anisotropic filtering and frame latency 1. The budget is a soft hint some games use for texture streaming, not a hard cap.\n- DXVK only: native Windows DirectX ignores dxvk.conf. If the GPU has more VRAM than expected, skip this profile or raise the values.\n\nMemory checklist\n- Textures: High or Medium (not Ultra). Texture packs are the fastest way to exceed ${GPU_VRAM_MB} MB VRAM.\n- Shadows, ambient occlusion, ray tracing and Frame Generation: lower or disable them first; they consume VRAM and scale badly on 4-6 GB cards.\n- Upscaling: choose FSR/XeSS/DLSS Quality at 1080p, Balanced if needed. At 1440p prefer Balanced/Performance over Ultra textures.\n- Close browsers, video players, overlays and other games before launching. Windows: keep the page file system-managed on an SSD. Linux: keep enough swap/zram for the desktop plus Proton.\n- Afterburner/Intel PresentMon or MangoHud can show VRAM use; watch for usage near the limit or sudden drops to system RAM (stutter).\n- On Linux/Proton, compatibility tools may use shared memory when VRAM is full; this prevents crashes but hurts frame times. Lower textures before raising the budget.\n- The chosen budget ${VRAM_BUDGET_MB} MB is about 75% of reported VRAM (capped at 4608 MB), leaving room for the desktop/compositor.\n\nHow to use it\n- Linux/Proton (Steam) launch options:\n  DXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED} %command%\n- Lutris/other launchers: set DXVK_CONFIG_FILE to the dxvk.conf path above (or rely on running DXVK from the executable directory).\n- More budget for a specific game? Edit the two memory values in the FixedGPUDLSS block. If a game still crashes at startup, remove dxgi.maxDeviceMemory or set it to 0 to disable.\n- Undo with: fixedgpudlss revert --game ${APP_ID}\n",
+      "description": "Write a human-readable summary and launch/tuning instructions for this profile."
+    },
+    {
+      "type": "write_file",
+      "target": "${EXE_DIR}/dxvk.conf",
+      "mode": "managed_block",
+      "content": "# FixedGPUDLSS low_vram: report a smaller memory budget to DXVK\ndxgi.maxDeviceMemory = ${VRAM_BUDGET_MB}\nd3d9.maxAvailableMemory = ${VRAM_BUDGET_MB}\nd3d11.samplerAnisotropy = 4\nd3d9.samplerAnisotropy = 4\ndxgi.maxFrameLatency = 1\n",
+      "description": "Managed block in dxvk.conf: low-VRAM memory budget, 4x anisotropic filtering and low latency."
+    },
+    {
+      "type": "note",
+      "content": "Steam (Linux/Proton) launch options: DXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED} %command%. The memory budget scales with detected VRAM; reduce textures/shadows if the game still stutters.",
+      "description": "",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "note",
+      "content": "Native Windows note: dxvk.conf is ignored by DirectX. Lower textures, shadows and ray tracing; close background VRAM users; keep the page file system-managed.",
+      "description": "",
+      "platforms": [
+        "windows"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "latency_fix",
+  "name": "Latency / Frame Pacing",
+  "description": "Reduces input latency and frame pacing spikes: DXVK frame latency 1 plus guidance for Reflex/Anti-Lag, VRR caps, shader stutter and overlays.",
+  "category": "performance",
+  "actions": [
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss-recommendations.txt",
+      "mode": "replace",
+      "content": "FixedGPUDLSS profile: ${PROFILE_ID}\nGame: ${GAME_NAME} (${APP_ID})\nInstall folder: ${GAME_DIR}\nGPU: ${GPU_NAME} - ${GPU_VENDOR} / ${GPU_ARCH} (${GPU_VRAM_MB} MB VRAM)\n\nWhat this profile does\n- Adds managed lines to ${EXE_DIR}/dxvk.conf: dxgi.maxFrameLatency = 1 and d3d9.maxFrameLatency = 1, so DXVK stops applications from queueing extra frames.\n- DXVK only: native Windows DirectX ignores dxvk.conf and uses the game's own low-latency setting.\n\nLatency checklist\n- In-game: enable NVIDIA Reflex (On+Boost in competitive games, On in single-player) or AMD Anti-Lag where the title supports it. Avoid unsupported Anti-Lag+ injection in anti-cheat games.\n- Turn V-Sync off when using VRR (G-Sync/FreeSync); cap FPS 3-5 below the refresh rate (for example 138-141 on 144 Hz) with the game limiter, MangoHud or driver limiter. If you do not use VRR, enable V-Sync or a slightly lower cap to avoid tearing.\n- Disable motion blur, camera smoothing and reduce \"buffered frames\"/pre-rendered frames where the game exposes them.\n- Shader stutter: let pipelines compile (DXVK_HUD=compiler can show progress) and do not wipe caches repeatedly. Keep Proton/DXVK/vkd3d-proton current on Linux; update GPU drivers.\n- Close overlays you do not need. Each overlay can add a frame or two of latency and hurt 1% lows.\n- Wireless controllers/mice: use a wired connection or a 2.4 GHz dongle for latency tests.\n\nHow to use it\n- Linux/Proton (Steam) launch options:\n  DXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED} %command%\n- Optional debug HUD to check pacing: add DXVK_HUD=fps,frametimes,gpuload to the launch options temporarily, not permanently.\n- Undo with: fixedgpudlss revert --game ${APP_ID}\n",
+      "description": "Write a human-readable summary and launch/tuning instructions for this profile."
+    },
+    {
+      "type": "write_file",
+      "target": "${EXE_DIR}/dxvk.conf",
+      "mode": "managed_block",
+      "content": "# FixedGPUDLSS latency_fix: prevent extra frame queueing\ndxgi.maxFrameLatency = 1\nd3d9.maxFrameLatency = 1\n",
+      "description": "Managed block in dxvk.conf: low frame latency for DXGI and D3D9."
+    },
+    {
+      "type": "note",
+      "content": "Steam (Linux/Proton) launch options: DXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED} %command%. On native Windows use Reflex/Anti-Lag, low-latency mode and disable V-Sync with VRR.",
+      "description": "",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "note",
+      "content": "Native Windows note: dxvk.conf is ignored by DirectX. Enable NVIDIA Reflex or AMD Anti-Lag, cap FPS below refresh with VRR, and reduce pre-rendered frames in-game.",
+      "description": "",
+      "platforms": [
+        "windows"
+      ]
+    }
+  ]
+}

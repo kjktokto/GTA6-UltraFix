@@ -1,0 +1,58 @@
+{
+  "id": "intel_xess_quality",
+  "name": "Intel XeSS Quality",
+  "description": "Intel Arc/integrated: XeSS quality guidance (XMX on Arc, DP4a elsewhere), FSR fallback, ReBAR/driver notes, DXVK filtering and light CAS.",
+  "category": "intel",
+  "actions": [
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss-recommendations.txt",
+      "mode": "replace",
+      "content": "FixedGPUDLSS profile: ${PROFILE_ID}\nGame: ${GAME_NAME} (${APP_ID})\nInstall folder: ${GAME_DIR}\nGPU: ${GPU_NAME} - ${GPU_VENDOR} / ${GPU_ARCH} (${GPU_VRAM_MB} MB VRAM)\n\nRecommended upscaling path for ${GPU_NAME} (${GPU_ARCH})\n- Intel Arc (Alchemist/Battlemage): XeSS uses XMX hardware. Quality at 1440p, Balanced at 1080p; Performance only for 4K or heavy RT. Enable Resizable BAR in firmware (important for Arc), keep the Intel graphics driver current, and use the game's DX12 mode where XeSS performs best.\n- Intel integrated graphics: XeSS may run on DP4a/XMX depending on generation and cost frame time. Prefer FSR or XeSS Balanced/Performance at 1080p, cap FPS, and keep textures/shadows moderate.\n- If a game offers both XeSS and FSR, compare them in the built-in benchmark: XeSS often has cleaner reconstruction on Arc, while FSR may be faster on integrated GPUs.\n- No native DLSS on Intel; games that ship only DLSS will not offer it.\n- Competitive/anti-cheat: verify allowed overlays before using vkBasalt; this profile only writes config files.\n- Native Windows/DirectX: DXVK/vkBasalt files only apply through those layers. Use in-game XeSS/FSR, Intel Graphics Software sharpening/filtering and low-latency settings instead.\n\nWhat this profile does\n- Adds managed lines to ${EXE_DIR}/dxvk.conf: 16x anisotropic filtering, -0.25 LOD bias and frame latency 1.\n- On Linux/Proton it writes fixedgpudlss-vkbasalt.conf with light CAS (0.30) and fixedgpudlss.env.\n\nHow to use it\n- Linux/Proton (Steam) launch options:\n  DXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED} ENABLE_VKBASALT=1 VKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED} %command%\n- Press Home (X11) to toggle vkBasalt when comparing sharpening.\n- On Linux, Arc works best with a recent kernel/Mesa and current firmware; integrated Intel benefits from the same distro driver updates (linux-firmware + Mesa).\n- In-game: set XeSS to Quality, keep the game's own sharpening low, and disable motion blur for test screenshots.\n\nTuning\n- Too sharp/noisy: lower casSharpness to 0.20 or remove vkBasalt CAS and use the game's sharpening only.\n- Still soft: raise casSharpness to 0.35-0.40, check XeSS isn't set to Ultra Performance, and verify render scale is 100%.\n- Shimmer: lower samplerLodBias to -0.15 or remove those two lines.\n- For washed-out color too, use clarity_color_fix or color_fix instead of stacking profiles.\n- Undo with: fixedgpudlss revert --game ${APP_ID}\n",
+      "description": "Write a human-readable summary and launch/tuning instructions for this profile."
+    },
+    {
+      "type": "write_file",
+      "target": "${EXE_DIR}/dxvk.conf",
+      "mode": "managed_block",
+      "content": "# FixedGPUDLSS intel_xess_quality: filtering for XeSS/FSR\nd3d11.samplerAnisotropy = 16\nd3d9.samplerAnisotropy = 16\nd3d11.samplerLodBias = -0.25\nd3d9.samplerLodBias = -0.25\ndxgi.maxFrameLatency = 1\n",
+      "description": "Managed block in dxvk.conf: 16x anisotropic filtering, -0.25 LOD bias and low latency."
+    },
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss-vkbasalt.conf",
+      "mode": "replace",
+      "content": "# FixedGPUDLSS intel_xess_quality: light CAS\neffects = cas\ncasSharpness = 0.30\nenableOnLaunch = True\ntoggleKey = Home\n",
+      "description": "vkBasalt light CAS config for Intel XeSS/FSR games.",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss.env",
+      "mode": "replace",
+      "content": "ENABLE_VKBASALT=1\nVKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED}\nDXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED}\n",
+      "description": "Environment file for launchers and Steam launch options.",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "note",
+      "content": "Steam (Linux/Proton) launch options: DXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED} ENABLE_VKBASALT=1 VKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED} %command%. Use XeSS Quality in-game where offered; on Arc also enable Resizable BAR. See fixedgpudlss-recommendations.txt.",
+      "description": "",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "note",
+      "content": "Windows note: vkBasalt and DXVK configs only take effect when a game runs through those layers. Native DirectX games ignore fixedgpudlss-vkbasalt.conf / fixedgpudlss.env; use in-game or GPU control-panel sharpening and read fixedgpudlss-recommendations.txt.",
+      "description": "",
+      "platforms": [
+        "windows"
+      ]
+    }
+  ]
+}

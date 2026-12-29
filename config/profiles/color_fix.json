@@ -1,0 +1,58 @@
+{
+  "id": "color_fix",
+  "name": "Washed-Out Color / Contrast Fix",
+  "description": "Targets flat contrast and washed-out SDR color: copies a gentle contrast+vibrance .cube LUT, applies it through vkBasalt and includes a color-mismatch checklist.",
+  "category": "image-quality",
+  "actions": [
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss-recommendations.txt",
+      "mode": "replace",
+      "content": "FixedGPUDLSS profile: ${PROFILE_ID}\nGame: ${GAME_NAME} (${APP_ID})\nInstall folder: ${GAME_DIR}\nGPU: ${GPU_NAME} - ${GPU_VENDOR} / ${GPU_ARCH} (${GPU_VRAM_MB} MB VRAM)\n\nWhat this profile does\n- Copies assets/luts/fgd_contrast_v1.cube to ${GAME_DIR}/fixedgpudlss-color.cube. The LUT applies a gentle S-curve contrast and a vibrance lift (more boost for muted colors, little for already saturated colors) and keeps black/white endpoints.\n- On Linux/Proton it writes fixedgpudlss-vkbasalt.conf (effects = lut) and fixedgpudlss.env. The cube file is 33x33x33 and can also be loaded by other .cube-capable tools.\n\nHow to use it\n- Linux/Proton (Steam) launch options:\n  ENABLE_VKBASALT=1 VKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED} %command%\n- Lutris or another launcher: set ENABLE_VKBASALT=1 and VKBASALT_CONFIG_FILE to the path above, or source fixedgpudlss.env.\n- Press Home while playing to toggle vkBasalt (X11; on Wayland edit/remove the config manually). Compare with the LUT on and off.\n- Windows: the .cube file is copied next to the game for LUT-capable tools; vkBasalt itself is a Linux/Vulkan layer. Native DirectX games ignore the vkBasalt config.\n\nTroubleshooting washed-out or tinted colors (do this before adding more filters)\n1. RGB range: PC games and desktop monitors normally want Full (0-255). Limited (16-235) mismatches make black grey and colors washed out, or crush shadows.\n2. HDR/SDR mismatch: if HDR is on in Windows/desktop but the game outputs SDR (or the opposite), colors look grey, dark or blown out. Make game, Proton and desktop agree, then recalibrate HDR.\n3. Disable Night Light, night mode, GPU color temperature overrides and monitor picture modes while judging color. Reset custom ICC profiles for a test.\n4. Reset the game's brightness/color calibration and avoid stacking ReShade, vkBasalt LUTs, driver filters and in-game filters.\n5. For muted, milky-looking SDR games, a stronger bundled LUT exists: fgd_dehaze_v1.cube. To use it, copy it over fixedgpudlss-color.cube or point lutFile at it (apply profile again to restore the default).\n\nImportant limits\n- Use this LUT for SDR output. For HDR games, use the game's HDR calibration and leave the LUT off; an SDR LUT can crush or shift highlights.\n- The LUT is a gentle correction, not a substitute for fixing an RGB range or HDR mismatch first.\n- Undo with: fixedgpudlss revert --game ${APP_ID}\n",
+      "description": "Write a human-readable summary and launch/tuning instructions for this profile."
+    },
+    {
+      "type": "copy_file",
+      "target": "${GAME_DIR}/fixedgpudlss-color.cube",
+      "source": "${ASSET_DIR}/luts/fgd_contrast_v1.cube",
+      "mode": "replace",
+      "description": "Copy the bundled gentle SDR contrast + vibrance LUT."
+    },
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss-vkbasalt.conf",
+      "mode": "replace",
+      "content": "# FixedGPUDLSS color_fix: gentle SDR contrast + vibrance LUT\neffects = lut\nlutFile = \"${GAME_DIR}/fixedgpudlss-color.cube\"\nenableOnLaunch = True\ntoggleKey = Home\n",
+      "description": "vkBasalt LUT config for the copied .cube file.",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss.env",
+      "mode": "replace",
+      "content": "ENABLE_VKBASALT=1\nVKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED}\n",
+      "description": "Environment file for launchers and Steam launch options.",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "note",
+      "content": "Steam (Linux/Proton) launch options: ENABLE_VKBASALT=1 VKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED} %command%. SDR only: for HDR games skip the LUT and calibrate HDR in-game. Check RGB range and HDR/SDR agreement first.",
+      "description": "",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "note",
+      "content": "Windows note: fixedgpudlss-color.cube is copied into the game folder for LUT-capable tools; the vkBasalt config is Linux-only. Check RGB Full range, Night Light and HDR/SDR matching first, and read fixedgpudlss-recommendations.txt.",
+      "description": "",
+      "platforms": [
+        "windows"
+      ]
+    }
+  ]
+}

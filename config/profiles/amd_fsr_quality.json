@@ -1,0 +1,58 @@
+{
+  "id": "amd_fsr_quality",
+  "name": "AMD FSR Quality",
+  "description": "AMD Radeon: FSR 2/3/4 quality guidance, XeSS/FSR fallback notes, DXVK anisotropic filtering and a light vkBasalt CAS pass.",
+  "category": "amd",
+  "actions": [
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss-recommendations.txt",
+      "mode": "replace",
+      "content": "FixedGPUDLSS profile: ${PROFILE_ID}\nGame: ${GAME_NAME} (${APP_ID})\nInstall folder: ${GAME_DIR}\nGPU: ${GPU_NAME} - ${GPU_VENDOR} / ${GPU_ARCH} (${GPU_VRAM_MB} MB VRAM)\n\nRecommended upscaling path for ${GPU_NAME} (${GPU_ARCH})\n- FSR Quality at 1440p and 4K; FSR Balanced at 1080p when GPU-bound. Avoid Ultra Performance unless you are on a handheld/low-power device.\n- RDNA 4 (RX 9000): use FSR 4 in games/drivers that expose it, with FSR 3.1/2 as fallback.\n- RDNA 3: FSR 3.1/2 and FSR Frame Generation where offered. RDNA 2/1: FSR 2/3. GCN: FSR Quality or native + CAS; skip frame generation on very slow GPUs.\n- XeSS is also supported in titles that offer it (DP4a path on AMD); FSR usually performs better, so compare in the benchmark if both exist.\n- Sharpening: FSR has its own RCAS sharpening. Keep in-game FSR sharpening low (0-0.2) and use only one extra CAS pass at 0.25-0.30, or use Radeon Adrenalin sharpening 30-50% instead of vkBasalt CAS.\n- AMD software: keep the driver current. Use Radeon Anti-Lag only for supported titles and avoid forcing Anti-Lag+ in anti-cheat games. For benchmarks disable Radeon Chill/Boost and cap FPS with a frame limiter.\n- Native Windows/DirectX: DXVK/vkBasalt files only apply through those layers. Use in-game FSR, Adrenalin sharpening/anisotropic filtering and Anti-Lag instead.\n- Competitive/anti-cheat: verify allowed overlays before using vkBasalt; this profile only writes config files.\n\nWhat this profile does\n- Adds managed lines to ${EXE_DIR}/dxvk.conf: 16x anisotropic filtering, -0.25 LOD bias and frame latency 1.\n- On Linux/Proton it writes fixedgpudlss-vkbasalt.conf with light CAS (0.30) and fixedgpudlss.env.\n\nHow to use it\n- Linux/Proton (Steam) launch options:\n  DXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED} ENABLE_VKBASALT=1 VKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED} %command%\n- Press Home (X11) to toggle vkBasalt while comparing sharpening; on Wayland it may not toggle.\n- In-game: set FSR to Quality, set the game's sharpening to 0-0.2, and disable motion blur for test screenshots.\n\nTuning\n- Too sharp or noisy: lower casSharpness to 0.20 or disable the vkBasalt CAS and use only the game's RCAS at 0.2.\n- Still soft: raise casSharpness to 0.40 and check FSR isn't set to Performance at 1080p.\n- Shimmer: lower samplerLodBias to -0.15 or remove those two lines.\n- For flat/washed-out color too, use clarity_color_fix or color_fix instead of stacking profiles.\n- Undo with: fixedgpudlss revert --game ${APP_ID}\n",
+      "description": "Write a human-readable summary and launch/tuning instructions for this profile."
+    },
+    {
+      "type": "write_file",
+      "target": "${EXE_DIR}/dxvk.conf",
+      "mode": "managed_block",
+      "content": "# FixedGPUDLSS amd_fsr_quality: clean filtering for FSR\nd3d11.samplerAnisotropy = 16\nd3d9.samplerAnisotropy = 16\nd3d11.samplerLodBias = -0.25\nd3d9.samplerLodBias = -0.25\ndxgi.maxFrameLatency = 1\n",
+      "description": "Managed block in dxvk.conf: 16x anisotropic filtering, -0.25 LOD bias and low latency."
+    },
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss-vkbasalt.conf",
+      "mode": "replace",
+      "content": "# FixedGPUDLSS amd_fsr_quality: light CAS after FSR\neffects = cas\ncasSharpness = 0.30\nenableOnLaunch = True\ntoggleKey = Home\n",
+      "description": "vkBasalt light CAS config for AMD/FSR games.",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss.env",
+      "mode": "replace",
+      "content": "ENABLE_VKBASALT=1\nVKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED}\nDXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED}\n",
+      "description": "Environment file for launchers and Steam launch options.",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "note",
+      "content": "Steam (Linux/Proton) launch options: DXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED} ENABLE_VKBASALT=1 VKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED} %command%. Use FSR Quality in-game and keep FSR's own sharpening low; this profile adds only light CAS.",
+      "description": "",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "note",
+      "content": "Windows note: vkBasalt and DXVK configs only take effect when a game runs through those layers. Native DirectX games ignore fixedgpudlss-vkbasalt.conf / fixedgpudlss.env; use in-game or GPU control-panel sharpening and read fixedgpudlss-recommendations.txt.",
+      "description": "",
+      "platforms": [
+        "windows"
+      ]
+    }
+  ]
+}

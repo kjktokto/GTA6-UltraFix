@@ -1,0 +1,65 @@
+{
+  "id": "clarity_color_fix",
+  "name": "Clarity + Color Fix (Combined)",
+  "description": "One-pass SDR cleanup for blur and washed-out color: 16x anisotropic filtering, vkBasalt DLS+CAS sharpening and the gentle contrast+vibrance LUT together.",
+  "category": "image-quality",
+  "actions": [
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss-recommendations.txt",
+      "mode": "replace",
+      "content": "FixedGPUDLSS profile: ${PROFILE_ID}\nGame: ${GAME_NAME} (${APP_ID})\nInstall folder: ${GAME_DIR}\nGPU: ${GPU_NAME} - ${GPU_VENDOR} / ${GPU_ARCH} (${GPU_VRAM_MB} MB VRAM)\n\nWhat this profile does\n- Adds a managed block to ${EXE_DIR}/dxvk.conf: 16x anisotropic filtering, a -0.30 LOD bias and frame latency 1.\n- Copies assets/luts/fgd_contrast_v1.cube to ${GAME_DIR}/fixedgpudlss-color.cube.\n- On Linux/Proton it writes a single fixedgpudlss-vkbasalt.conf that runs DLS, CAS and the LUT in one pass (effects = dls:cas:lut), plus fixedgpudlss.env.\n\nWhy use this instead of applying blur_fix and color_fix separately\n- Both visual profiles write the same fixedgpudlss-vkbasalt.conf and fixedgpudlss.env. Applying them one after the other would overwrite the first vkBasalt chain. This combined profile applies sharpening and color correction together with no stacking.\n\nHow to use it\n- Linux/Proton (Steam) launch options:\n  DXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED} ENABLE_VKBASALT=1 VKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED} %command%\n- Press Home to toggle vkBasalt on X11 and compare. On Wayland edit or rename the config file to disable it.\n- Start with in-game sharpening at 0 while testing. Use SDR output for the LUT; for HDR games skip the LUT and apply blur_fix, or change effects to dls:cas in the config instead.\n- Native Windows/DirectX: these files are only active through DXVK/vkBasalt. Use in-game sharpening and GPU color controls; the .cube is available for LUT-capable tools.\n\nTuning\n- Too sharp or haloed: lower casSharpness to 0.25 and dlsSharpness to 0.30; remove `:lut` from effects to disable color correction only.\n- Too contrasty/dark in shadows: remove `:lut` or switch lutFile to a softer custom LUT; lower in-game contrast.\n- Colors shifted or highlights clipped: the LUT is SDR-only. Check RGB Full range, disable Night Light, match HDR/SDR modes; remove `:lut` for HDR games.\n- Texture shimmer: change samplerLodBias from -0.30 to -0.15 or remove those two lines from dxvk.conf's FixedGPUDLSS block.\n- Undo with: fixedgpudlss revert --game ${APP_ID}\n",
+      "description": "Write a human-readable summary and launch/tuning instructions for this profile."
+    },
+    {
+      "type": "write_file",
+      "target": "${EXE_DIR}/dxvk.conf",
+      "mode": "managed_block",
+      "content": "# FixedGPUDLSS clarity_color_fix: detail recovery\nd3d11.samplerAnisotropy = 16\nd3d9.samplerAnisotropy = 16\nd3d11.samplerLodBias = -0.30\nd3d9.samplerLodBias = -0.30\ndxgi.maxFrameLatency = 1\n",
+      "description": "Managed block in dxvk.conf: 16x anisotropic filtering, -0.30 LOD bias and low latency."
+    },
+    {
+      "type": "copy_file",
+      "target": "${GAME_DIR}/fixedgpudlss-color.cube",
+      "source": "${ASSET_DIR}/luts/fgd_contrast_v1.cube",
+      "mode": "replace",
+      "description": "Copy the bundled gentle SDR contrast + vibrance LUT."
+    },
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss-vkbasalt.conf",
+      "mode": "replace",
+      "content": "# FixedGPUDLSS clarity_color_fix: DLS + CAS + SDR contrast LUT\neffects = dls:cas:lut\ndlsSharpness = ${DLS_SHARPNESS}\ndlsDenoise = ${DLS_DENOISE}\ncasSharpness = ${CAS_SHARPNESS}\nlutFile = \"${GAME_DIR}/fixedgpudlss-color.cube\"\nenableOnLaunch = True\ntoggleKey = Home\n",
+      "description": "vkBasalt DLS+CAS+LUT chain tuned for soft, washed-out SDR games.",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "write_file",
+      "target": "${GAME_DIR}/fixedgpudlss.env",
+      "mode": "replace",
+      "content": "ENABLE_VKBASALT=1\nVKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED}\nDXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED}\n",
+      "description": "Environment file for launchers and Steam launch options.",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "note",
+      "content": "Steam (Linux/Proton) launch options: DXVK_CONFIG_FILE=${DXVK_CONFIG_QUOTED} ENABLE_VKBASALT=1 VKBASALT_CONFIG_FILE=${VKBASALT_CONFIG_QUOTED} %command%. SDR LUT only: for HDR games remove `:lut` from effects or use blur_fix. Press Home (X11) to toggle.",
+      "description": "",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "type": "note",
+      "content": "Windows note: vkBasalt and DXVK configs only take effect when a game runs through those layers. Native DirectX games ignore fixedgpudlss-vkbasalt.conf / fixedgpudlss.env; use in-game or GPU control-panel sharpening and read fixedgpudlss-recommendations.txt. The .cube can be loaded by LUT-capable tools; SDR only.",
+      "description": "",
+      "platforms": [
+        "windows"
+      ]
+    }
+  ]
+}
