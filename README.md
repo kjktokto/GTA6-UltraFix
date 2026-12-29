@@ -5,7 +5,7 @@ GTA6-UltraFix — The definitive bugfix and FPS boost mod for GTA 6, Any GPU Can
 
 <img src="docs/banner.gif" alt="GTA6-UltraFix Banner" width="100%"/>
 
-# 🎮 GTA6-UltraFix
+#  GTA6-UltraFix
 
 **The definitive bugfix & performance mod for GTA 6 on PC**
 
