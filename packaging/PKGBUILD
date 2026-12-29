@@ -1,0 +1,51 @@
+# Maintainer: FixedGPUDLSS contributors
+#
+# Local Arch Linux build:
+#   1. Create a source tarball next to this PKGBUILD:
+#        tar -C /path/to -czf fixedgpudlss-0.1.0.tar.gz \
+#          --exclude='build*' --exclude='.git' --transform 's,^FixedGPUDlss,fixedgpudlss-0.1.0,' FixedGPUDlss
+#      (or replace source=() with a release tarball URL and real sha256sums).
+#   2. cd packaging && makepkg -si
+#
+# The package installs:
+#   /usr/bin/fixedgpudlss
+#   /usr/share/fixedgpudlss/profiles/*.json
+#   /usr/share/fixedgpudlss/assets/luts/*.cube
+#   /usr/share/doc/FixedGPUDLSS/*.md
+#   /usr/share/licenses/fixedgpudlss/LICENSE
+
+pkgname=fixedgpudlss
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Universal GPU compatibility, upscaler and visual fix toolkit"
+arch=('x86_64' 'aarch64')
+url="https://github.com/fixedgpudlss/fixedgpudlss"
+license=('MIT')
+depends=('gcc-libs')
+makedepends=('cmake' 'ninja')
+optdepends=(
+  'vkbasalt: CAS/DLS sharpening and SDR LUT profiles on Vulkan (incl. Steam Proton)'
+  'vulkan-tools: inspect Vulkan devices and drivers'
+  'pciutils: better GPU names from lspci when sysfs is insufficient'
+)
+source=("fixedgpudlss-$pkgver.tar.gz")
+sha256sums=('SKIP')
+options=(!lto)
+
+build() {
+  cmake -S "$pkgname-$pkgver" -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DFGD_BUILD_TESTS=ON \
+    -DFGD_ENABLE_WARNINGS=ON
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "$pkgname-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
