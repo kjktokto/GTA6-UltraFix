@@ -47,6 +47,7 @@ It was written from scratch in **pure C** with zero dependencies — lightweight
 | GTX 1080 Ti | ✅ Unplayable | ✅ **40+ FPS** |
 | RTX 5060 | ✅ Blur / stutters | ✅ **150+ FPS** |
 | Any other GPU | ✅ 0 Issues | ✅ **Playable, 40+ FPS** |
+| Improvements | ✅ 0 Issues | ✅ **Lower Resolution Support** |
 
 >  **No blur. No GPU issues. No stutters. Just play.**
 
