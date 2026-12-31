@@ -16,6 +16,7 @@
 #include "fixedgpudlss/Platform.hpp"
 #include "fixedgpudlss/StringUtil.hpp"
 
+// Unit: FixEngine. See include/fixedgpudlss/FixEngine.hpp for the contract.
 namespace fgd {
 
 namespace fs = std::filesystem;

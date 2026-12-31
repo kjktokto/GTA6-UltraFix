@@ -6,6 +6,7 @@
 #include <string_view>
 #include <vector>
 
+// StringUtil — contract only; the corresponding unit under src/ carries the implementation.
 namespace fgd::str {
 
 std::string trim(std::string_view s);

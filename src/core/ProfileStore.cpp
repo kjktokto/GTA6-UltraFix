@@ -11,6 +11,7 @@
 #include "fixedgpudlss/Platform.hpp"
 #include "fixedgpudlss/StringUtil.hpp"
 
+// Unit: ProfileStore. See include/fixedgpudlss/ProfileStore.hpp for the contract.
 namespace fgd {
 
 namespace fs = std::filesystem;

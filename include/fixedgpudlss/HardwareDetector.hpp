@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+// HardwareDetector — contract only; the corresponding unit under src/ carries the implementation.
 namespace fgd {
 
 std::vector<GpuInfo> detectAllGpus();

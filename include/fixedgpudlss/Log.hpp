@@ -3,6 +3,7 @@
 #include <string>
 #include <string_view>
 
+// Log — contract only; the corresponding unit under src/ carries the implementation.
 namespace fgd {
 
 enum class LogLevel {

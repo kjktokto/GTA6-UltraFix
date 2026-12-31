@@ -56,3 +56,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# Regeneration is local-only; the committed .cube files are frozen.

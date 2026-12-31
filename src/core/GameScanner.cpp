@@ -14,6 +14,7 @@
 #include "fixedgpudlss/StringUtil.hpp"
 #include "fixedgpudlss/UpscalerInventory.hpp"
 
+// Unit: GameScanner. See include/fixedgpudlss/GameScanner.hpp for the contract.
 namespace fgd {
 
 namespace fs = std::filesystem;

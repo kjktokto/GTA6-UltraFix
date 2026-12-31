@@ -10,6 +10,7 @@
 #include "fixedgpudlss/Sha256.hpp"
 #include "fixedgpudlss/StringUtil.hpp"
 
+// Unit: FileUtil. See include/fixedgpudlss/FileUtil.hpp for the contract.
 namespace fgd::fsutil {
 
 namespace fs = std::filesystem;

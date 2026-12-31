@@ -10,6 +10,7 @@
 
 #include "fixedgpudlss/StringUtil.hpp"
 
+// Unit: Json. See include/fixedgpudlss/Json.hpp for the contract.
 namespace fgd {
 
 namespace {

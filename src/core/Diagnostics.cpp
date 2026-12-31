@@ -11,6 +11,7 @@
 #include "fixedgpudlss/StringUtil.hpp"
 #include "fixedgpudlss/Version.hpp"
 
+// Unit: Diagnostics. See include/fixedgpudlss/Diagnostics.hpp for the contract.
 namespace fgd {
 
 namespace {

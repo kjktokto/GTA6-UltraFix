@@ -9,6 +9,7 @@
 #include "fixedgpudlss/FileUtil.hpp"
 #include "fixedgpudlss/StringUtil.hpp"
 
+// Unit: PeInspector. See include/fixedgpudlss/PeInspector.hpp for the contract.
 namespace fgd {
 
 namespace {

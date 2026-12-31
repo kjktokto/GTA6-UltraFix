@@ -86,3 +86,5 @@ Write-Host "Quick start:"
 Write-Host "  & '$exe' --help"
 Write-Host "  & '$exe' gpu"
 Write-Host "  & '$exe' recommend"
+
+# Portable builds verified with cmake 3.28+ — see packaging\README.md.

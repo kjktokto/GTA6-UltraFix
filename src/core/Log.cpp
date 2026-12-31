@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <mutex>
 
+// Unit: Log. See include/fixedgpudlss/Log.hpp for the contract.
 namespace fgd {
 
 namespace {

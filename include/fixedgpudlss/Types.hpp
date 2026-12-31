@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+// Types — contract only; the corresponding unit under src/ carries the implementation.
 namespace fgd {
 
 enum class GpuVendor {

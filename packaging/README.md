@@ -91,3 +91,4 @@ layout. Version bumps belong in `CMakeLists.txt` (`project(... VERSION ...)`) an
 - [ ] `README.md` version/features, `docs/PROFILES.md`, `CHANGELOG.md` updated.
 - [ ] Package/archive tested on a clean machine (profiles and assets load; `profiles` lists 10).
 - [ ] No proprietary DLLs, game files, or personal paths are included in the archive.
+

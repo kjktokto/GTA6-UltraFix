@@ -5,6 +5,7 @@
 
 #include "fixedgpudlss/StringUtil.hpp"
 
+// Unit: Sha256. See include/fixedgpudlss/Sha256.hpp for the contract.
 namespace fgd {
 
 namespace {

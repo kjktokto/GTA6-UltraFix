@@ -7,6 +7,7 @@
 #include <string_view>
 #include <vector>
 
+// Json — contract only; the corresponding unit under src/ carries the implementation.
 namespace fgd {
 
 class Json {

@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <sstream>
 
+// Unit: StringUtil. See include/fixedgpudlss/StringUtil.hpp for the contract.
 namespace fgd::str {
 
 std::string ltrim(std::string_view s) {

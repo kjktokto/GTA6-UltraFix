@@ -16,7 +16,8 @@
 
 pkgname=fixedgpudlss
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
+# pkgrel 2: rebuild only — refreshed packaging deps, no source changes.
 pkgdesc="Universal GPU compatibility, upscaler and visual fix toolkit"
 arch=('x86_64' 'aarch64')
 url="https://github.com/fixedgpudlss/fixedgpudlss"

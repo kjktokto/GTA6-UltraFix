@@ -23,6 +23,7 @@
 #include <windows.h>
 #endif
 
+// Unit: HardwareDetector. See include/fixedgpudlss/HardwareDetector.hpp for the contract.
 namespace fgd {
 
 namespace {

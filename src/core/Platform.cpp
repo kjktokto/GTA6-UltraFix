@@ -20,6 +20,7 @@
 #include <unistd.h>
 #endif
 
+// Unit: Platform. See include/fixedgpudlss/Platform.hpp for the contract.
 namespace fgd {
 
 namespace {

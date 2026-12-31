@@ -9,6 +9,7 @@
 #include "fixedgpudlss/Platform.hpp"
 #include "fixedgpudlss/StringUtil.hpp"
 
+// Unit: SteamVdf. See include/fixedgpudlss/SteamVdf.hpp for the contract.
 namespace fgd {
 
 static bool vdfNodeLooksLikeObject(const VdfNode& node) {

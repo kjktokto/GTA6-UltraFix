@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+// ImageAnalyzer — contract only; the corresponding unit under src/ carries the implementation.
 namespace fgd {
 
 struct ImageReport {

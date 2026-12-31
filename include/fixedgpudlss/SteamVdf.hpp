@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+// SteamVdf — contract only; the corresponding unit under src/ carries the implementation.
 namespace fgd {
 
 struct VdfNode {

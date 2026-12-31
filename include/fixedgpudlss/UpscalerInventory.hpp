@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <vector>
 
+// UpscalerInventory — contract only; the corresponding unit under src/ carries the implementation.
 namespace fgd {
 
 UpscalerKind classifyUpscalerFile(const std::filesystem::path& path);

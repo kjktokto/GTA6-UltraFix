@@ -34,6 +34,7 @@
 #include "fixedgpudlss/StringUtil.hpp"
 #include "fixedgpudlss/Version.hpp"
 
+// Unit: Cli. See include/fixedgpudlss/Cli.hpp for the contract.
 namespace fgd {
 
 namespace {

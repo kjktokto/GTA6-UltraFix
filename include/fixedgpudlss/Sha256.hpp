@@ -6,6 +6,7 @@
 #include <string>
 #include <string_view>
 
+// Sha256 — contract only; the corresponding unit under src/ carries the implementation.
 namespace fgd {
 
 class Sha256 {

@@ -26,6 +26,7 @@
 #include "fixedgpudlss/FileUtil.hpp"
 #include "fixedgpudlss/StringUtil.hpp"
 
+// Unit: ImageAnalyzer. See include/fixedgpudlss/ImageAnalyzer.hpp for the contract.
 namespace fgd {
 
 namespace {

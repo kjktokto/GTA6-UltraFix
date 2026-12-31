@@ -9,6 +9,7 @@
 #include "fixedgpudlss/PeInspector.hpp"
 #include "fixedgpudlss/StringUtil.hpp"
 
+// Unit: UpscalerInventory. See include/fixedgpudlss/UpscalerInventory.hpp for the contract.
 namespace fgd {
 
 namespace fs = std::filesystem;

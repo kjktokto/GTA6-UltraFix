@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+// Diagnostics — contract only; the corresponding unit under src/ carries the implementation.
 namespace fgd {
 
 std::vector<Finding> runDiagnostics(const GpuInfo& gpu,

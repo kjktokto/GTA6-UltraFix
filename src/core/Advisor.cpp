@@ -5,6 +5,7 @@
 
 #include "fixedgpudlss/StringUtil.hpp"
 
+// Unit: Advisor. See include/fixedgpudlss/Advisor.hpp for the contract.
 namespace fgd {
 
 namespace {
